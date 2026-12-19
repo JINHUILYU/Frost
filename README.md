@@ -2,24 +2,19 @@
 
 Frost is a lightweight macOS menu bar app for quick app switching.
 
-## Current behavior
+## Using Frost
 
-1. Click Frost in the menu bar to see currently running apps using `regular + usable accessory` mode:
-	- all regular desktop apps,
-	- plus accessory apps that are usable (has visible window or matches allow keywords such as `uu`, `quark`, `v2ray`, `wechat`, `tencent`).
-2. Open Frost Settings to choose which apps are shown or hidden in that list.
-3. Click an app in the Frost list to bring its window to front.
+Click the solid circle in the menu bar to list running apps. A checkmark identifies the active app. Choose an app to open it through macOS Launch Services. The app decides how to handle a reopen event. For multiple instances at the same path, Frost activates the selected process directly.
 
-## UI details
+- Hover over an app for one second to see its windows. Move into the adjacent panel and click a window to raise it. Use the arrow keys to navigate, Return to select, and Escape to close.
+- Window selection requires Accessibility access. On macOS 27, the privacy pane is called System & App Protection Overrides. Ordinary app switching works without this permission.
+- Frost uses window titles, document names, selected tabs and window descriptions when available. Unnamed windows show the app, window type and number. The second line provides available details such as size, position and minimized state.
+- **Settings** lets you search by name or bundle identifier and choose which running apps appear. Instances with the same bundle identifier share this preference.
+- **Quit Frost** removes the menu bar item.
 
-- Menu bar indicator:
-	- Closed state: solid circle.
-	- Open state: hollow circle.
-- Settings rows are aligned as:
-	- icon + app name + checkbox + "Show in list".
-- App icon uses `Frost.jpeg` converted to `Frost.icns` during packaging.
+Frost includes regular apps such as Finder, standalone accessory apps in Applications and eligible accessory apps with normal or floating windows. System background processes and windowless nested helpers are filtered out. Some menu bar utilities only respond to their own status item.
 
-## Screenshots
+## Screenshots from version 0.2
 
 ### MenuBar
 
@@ -42,16 +37,20 @@ The installer DMG is configured for drag-and-drop install:
 
 ## Project layout
 
-- `app-swift/Sources/App/main.swift`
-	- Menu bar UI, app discovery, activation, and settings window.
-- `app-swift/Sources/App/VisibilityStore.swift`
-	- Hidden app persistence model used by tests.
-- `tests/visibility_store_test.swift`
-	- Logic tests for hidden/show settings behavior.
-- `scripts/package_and_test.sh`
-	- One command for test + build + sign + package + DMG verification.
+The Swift sources are in `app-swift/Sources/App/`.
+
+- `main.swift` manages the menu, activation and settings.
+- `AppCatalog.swift` discovers running apps using one window snapshot per refresh.
+- `SwitchPanel.swift` renders the app and window lists.
+- `WindowMenu.swift` reads window metadata and raises the selected window.
+- `VisibilityStore.swift` persists hidden app identifiers.
+- `tests/visibility_store_test.swift` checks visibility preferences and app discovery rules.
 
 ## Build, test, and package
+
+Local builds require a code-signing identity named `Frost Local Signing` in the macOS keychain. Keep the same certificate and private key across upgrades. The first switch from an ad hoc build may require granting Accessibility access again. A new certificate with the same name is a different identity.
+
+The packaging script checks both versions against each other's designated code requirements when a certificate-signed copy is installed in `/Applications`. It stops if the identity is missing, ambiguous or incompatible. Local signing does not provide Developer ID distribution or notarization.
 
 Run:
 

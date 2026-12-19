@@ -19,6 +19,8 @@ printf '\n[1/6] Running logic tests...\n'
 mkdir -p "$BUILD_DIR/tests"
 swiftc \
   "$ROOT_DIR/app-swift/Sources/App/VisibilityStore.swift" \
+  "$ROOT_DIR/app-swift/Sources/App/AppCatalog.swift" \
+  "$ROOT_DIR/app-swift/Sources/App/WindowMenu.swift" \
   "$ROOT_DIR/tests/visibility_store_test.swift" \
   -o "$BUILD_DIR/tests/visibility_store_test"
 "$BUILD_DIR/tests/visibility_store_test"
@@ -26,7 +28,7 @@ swiftc \
 printf '\n[2/6] Building app executable...\n'
 mkdir -p "$BUILD_DIR/app"
 swiftc \
-  "$ROOT_DIR/app-swift/Sources/App/main.swift" \
+  "$ROOT_DIR/app-swift/Sources/App/"*.swift -target "$(uname -m)-apple-macosx13.0" -O \
   -o "$BUILD_DIR/app/$APP_NAME" \
   -framework AppKit
 
@@ -52,9 +54,9 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>0.2.0</string>
+    <string>0.4.3</string>
     <key>CFBundleVersion</key>
-    <string>0.2.0</string>
+    <string>0.4.3</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>LSUIElement</key>
@@ -91,7 +93,7 @@ if [[ -f "$ROOT_DIR/Frost.jpeg" ]]; then
 fi
 
 printf '\n[4/6] Signing app...\n'
-codesign --force --deep --sign - "$APP_DIR"
+bash "$ROOT_DIR/scripts/sign_app.sh" "$APP_DIR"
 
 printf '\n[5/6] Packaging dmg...\n'
 if [[ -e "$PKG_DIR/$APP_NAME.app" ]]; then
